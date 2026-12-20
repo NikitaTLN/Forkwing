@@ -1,6 +1,6 @@
 # Website
 
-The public site is [nikitatln.github.io/Forkwing-app](https://nikitatln.github.io/Forkwing-app/). Each page asset lives in [site/](../site/index.html). The source includes the Figtree font and its [license](../site/OFL.txt). No analytics, external scripts, cookies set by the page, credentials or build-time secrets are required.
+The public site is [nikitatln.github.io/Forkwing](https://nikitatln.github.io/Forkwing/). Each page asset lives in [site/](../site/index.html). The source includes the Figtree font and its [license](../site/OFL.txt). No analytics, external scripts, cookies set by the page, credentials or build-time secrets are required.
 
 ## Check a change
 
