@@ -1,0 +1,51 @@
+import { test, expect } from '@playwright/test'
+import { desktop, button, title, radio, screenshot } from './desktop'
+
+test('navigate the sample, inspect files, checks and releases without leaving the app', async () => {
+  const { app, page, size, close } = await desktop()
+  const network: string[] = []
+  page.on('request', (req) => {
+    if (/^https?:/.test(req.url())) network.push(req.url())
+  })
+  try {
+    await size(1230, 860)
+    await button(page, 'Try a sample project').click()
+    await expect(title(page, 'Lumen')).toBeVisible()
+    await expect(button(page, 'Review change')).toBeVisible()
+    await expect(page.getByText('4 checks passed').first()).toBeVisible()
+    await screenshot(page, 'sheet')
+    await button(page, 'Files').click()
+    await page.getByRole('button', { name: 'src', exact: true }).click()
+    await page.getByRole('button', { name: /session\.ts/ }).click()
+    await expect(page.getByText(/return openFirstNote/)).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('button', { name: /session\.ts/ })).toBeFocused()
+    await button(page, 'Checks').click()
+    await page.getByRole('button', { name: /Editor snapshots/ }).click()
+    await expect(page.getByText('One snapshot did not match.')).toBeVisible()
+    await screenshot(page, 'checks')
+    await button(page, 'Releases').click()
+    await expect(title(page, 'A quieter writing space')).toBeVisible()
+    await expect(page.getByText('Prerelease')).toBeVisible()
+    await button(page, 'Overview').click()
+    await button(page, 'Appearance').click()
+    await radio(page, /Index/).click()
+    await radio(page, 'Dark').click()
+    await button(page, 'Done').click()
+    await expect(title(page, 'Lumen')).toBeVisible()
+    await screenshot(page, 'index')
+    await size(390, 640)
+    await screenshot(page, 'narrow-index')
+    await button(page, 'Appearance').click()
+    await radio(page, /Sheet/).click()
+    await button(page, 'Done').click()
+    await screenshot(page, 'narrow-sheet')
+    await page.getByRole('button', { name: /Projects and account/ }).click()
+    await button(page, 'Exit demo').click()
+    await expect(title(page, 'Open a project')).toBeVisible()
+    expect(network).toEqual([])
+    expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(1)
+  } finally {
+    await close()
+  }
+})

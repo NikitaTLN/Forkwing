@@ -1,0 +1,233 @@
+.prose {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  color: var(--body);
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose > :last-child {
+  margin-bottom: 0;
+}
+.prose p,
+.prose pre,
+.prose blockquote,
+.prose .table-scroll {
+  margin-block: 12px;
+}
+.prose h2,
+.prose h3,
+.prose h4 {
+  margin: 20px 0 8px;
+}
+.prose ol,
+.prose ul {
+  padding-left: 24px;
+  margin-block: 8px;
+}
+.prose li + li {
+  margin-top: 4px;
+}
+.prose blockquote {
+  margin-inline: 0;
+  padding: 4px 16px;
+  border-left: 3px solid var(--strong-line);
+}
+.prose a {
+  display: inline;
+  color: var(--accent);
+  font-size: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--strong-line);
+  vertical-align: baseline;
+}
+.prose a svg {
+  margin-left: 4px;
+}
+.prose pre,
+.code-block {
+  background: var(--wash);
+  border-radius: 8px;
+  padding: 16px;
+  max-width: 100%;
+  overflow: auto;
+  font-size: 0.9rem;
+  tab-size: 4;
+}
+.prose code {
+  font-size: 0.92em;
+}
+.prose :not(pre) > code {
+  background: var(--hover);
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+.prose hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 24px 0;
+}
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.prose table {
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+.prose td,
+.prose th {
+  border: 1px solid var(--border);
+  text-align: left;
+  padding: 8px 12px;
+  min-width: 80px;
+}
+.prose th {
+  font-weight: 600;
+  background: var(--wash);
+}
+.prose .task-list-item {
+  list-style: none;
+}
+.evidence {
+  max-width: 640px;
+  width: 100%;
+  container-type: inline-size;
+}
+.preview-window {
+  overflow: hidden;
+  box-shadow:
+    0 6px 24px #07162813,
+    0 1px 3px #07162820;
+  background: white;
+  border-radius: 12px;
+  color: #24374a;
+}
+.mock-tabs {
+  display: flex;
+  align-items: center;
+  padding: 2cqw 2cqw 0;
+  background: #f0f3f4;
+  gap: 1cqw;
+  font:
+    400 clamp(11px, 3.3cqw, 15px)/1.4 'Segoe UI',
+    sans-serif;
+}
+.mock-tabs span {
+  border-radius: 50%;
+  width: 1.6cqw;
+  height: 1.6cqw;
+  background: #f86b60;
+  align-self: center;
+  margin-bottom: 1.8cqw;
+}
+.mock-tabs span:nth-child(2) {
+  background: #ffc44c;
+}
+.mock-tabs span:nth-child(3) {
+  background: #35c575;
+  margin-right: 2cqw;
+}
+.mock-tabs b {
+  padding: 1cqw 1.5cqw 1.5cqw;
+  border-radius: 6px 6px 0 0;
+  font-weight: 400;
+}
+.mock-tabs .active {
+  background: white;
+}
+.preview-window svg,
+.before-note {
+  display: block;
+  width: 100%;
+  height: 28cqw;
+}
+.before-note {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3cqw;
+  padding: 0 6cqw;
+  background: #ebf2ed;
+}
+.before-note span {
+  height: 2cqw;
+  background: #bacdc9;
+  border-radius: 4px;
+}
+.before-note span:first-child {
+  width: 68%;
+}
+.before-note span:last-child {
+  width: 35%;
+}
+.mock-title {
+  font: 500 clamp(17px, 5.2cqw, 28px)/1.2 var(--display);
+  padding: 4cqw;
+}
+.evidence figcaption {
+  color: var(--body);
+  font-size: 0.88rem;
+  margin-top: 12px;
+}
+.evidence figcaption small {
+  display: block;
+  margin-top: 6px;
+  color: var(--body);
+}
+.evidence .segment {
+  padding: 2px;
+  gap: 2px;
+  border-radius: 8px;
+}
+.evidence .segment button {
+  font-size: 0.82rem;
+  padding: 3px 8px;
+  min-height: 24px;
+}
+.media-image {
+  display: block;
+  cursor: default;
+}
+.media-image img {
+  width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+  display: block;
+  margin-bottom: 8px;
+}
+.attachment {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  min-height: 132px;
+  margin-bottom: 8px;
+}
+.attachment span {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+.check-list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  gap: 12px;
+}
+.check-list summary small {
+  margin-left: auto;
+}
+.check {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.check .state {
+  flex: none;
+}

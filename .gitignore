@@ -1,0 +1,68 @@
+# macOS
+.DS_Store
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+auth.json
+publish.token
+secrets/
+*.p12
+*.p8
+*.key
+
+# Local data and diagnostics
+*.sqlite
+*.sqlite-*
+*.log
+
+# JavaScript dependencies and generated output
+node_modules/
+dist/
+out/
+coverage/
+playwright-report/
+test-results/
+
+# Local design, packaging and test output
+.taste-skill/
+artifacts/
+.cache/
+
+# Credentials, account profiles, exports and recovery copies
+.npmrc
+.netrc
+credentials.json
+credentials*.json
+service-account*.json
+.envrc
+.aws/
+.ssh/
+.codex/
+.claude/
+*.pem
+*.pfx
+*.cer
+*.der
+*.mobileprovision
+id_ed25519*
+id_rsa*
+*.db
+*.db-*
+*.sqlite3
+*.sqlite3-*
+*.bundle
+*.zip
+*.dmg
+*.exe
+*.asar
+*.bak
+*.trace
+*.har
+*.dmp
+*.crash
+*.log.*
+gitleaks*.json
+*forkwing*drafts*.json
+*Forkwing*drafts*.json

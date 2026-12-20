@@ -1,0 +1,213 @@
+.message {
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+  gap: 15px;
+  padding: 16px 0 20px;
+  scroll-margin-block: 28px 80px;
+  min-width: 0;
+}
+.message > .avatar,
+.item-meta > .avatar {
+  width: 38px;
+  height: 38px;
+  font-size: 0.85rem;
+}
+.message:has(+ .message)::before {
+  content: '';
+  position: absolute;
+  top: 62px;
+  bottom: -8px;
+  left: 18px;
+  width: 1px;
+  background: var(--border);
+}
+.message + .message .grow::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 53px;
+  right: 0;
+  border-top: 1px solid var(--border);
+}
+.message-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: var(--muted);
+  font-size: 0.91rem;
+  min-height: 32px;
+}
+.message-meta strong {
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.message-meta .message-time,
+.message-meta .revision,
+.message-meta small {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.86rem;
+}
+.message-time:hover,
+.revision:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--accent);
+}
+.message-meta .revision,
+.message-meta small {
+  font-family: var(--mono);
+}
+.review-state {
+  color: var(--body);
+}
+.review-state[data-state='CHANGES_REQUESTED'] {
+  color: var(--warning);
+}
+.review-state[data-state='APPROVED'] {
+  color: var(--accent);
+}
+.message-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+.message-actions .icon-button,
+.message-actions .message-source {
+  display: inline-grid;
+  place-items: center;
+  min-height: 28px;
+  height: 28px;
+  width: 30px;
+  border-radius: 7px;
+  color: var(--muted);
+  padding: 0;
+}
+.message-actions svg.lucide {
+  width: 16px;
+  height: 16px;
+}
+.message-actions :is(.icon-button, .message-source):hover {
+  color: var(--accent);
+  background: var(--hover);
+}
+.message .prose {
+  margin-top: 5px;
+  max-width: min(100%, 76ch);
+  font-size: 1rem;
+  line-height: 1.64;
+}
+.message .prose blockquote {
+  color: var(--muted);
+  border-left: 3px solid var(--accent);
+  padding: 4px 14px;
+}
+.message .prose blockquote p {
+  color: inherit;
+}
+.message .prose blockquote > :first-child {
+  margin-top: 0;
+}
+.message .prose blockquote > :last-child {
+  margin-bottom: 0;
+}
+.message.activity {
+  padding-block: 12px;
+}
+.message.activity > .avatar {
+  width: 26px;
+  height: 26px;
+  margin: 2px 6px;
+  font-size: 0.71rem;
+}
+.message.activity::before {
+  top: 48px;
+}
+.message.activity .message-meta strong {
+  font-size: 0.92rem;
+}
+.message.linked {
+  background: color-mix(in srgb, var(--accent) 8%, var(--paper));
+  box-shadow: inset 3px 0 0 var(--accent);
+  padding-inline: 16px;
+  margin-inline: -16px;
+  border-radius: 8px;
+}
+.message.linked::before,
+.message.linked + .message .grow::before,
+.message.linked .grow::before {
+  display: none;
+}
+.message.linked:focus-visible {
+  outline-offset: -1px;
+  outline-width: 1px;
+}
+.message .message-context {
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.message.linked .message-time {
+  color: var(--accent);
+  font-weight: 600;
+}
+.linked-thread {
+  margin-block: 20px;
+  padding: 16px 22px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.linked-thread .row {
+  flex-wrap: wrap;
+}
+.linked-thread .thread {
+  padding: 16px 0 0;
+  margin-top: 12px;
+}
+.linked-thread .thread > strong {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.92rem;
+}
+.link-missing {
+  padding-block: 12px;
+}
+.more-activity {
+  min-height: 36px;
+}
+@media (max-width: 700px) {
+  .message {
+    gap: 10px;
+  }
+  .message > .avatar,
+  .item-meta > .avatar {
+    width: 32px;
+    height: 32px;
+  }
+  .message.activity > .avatar {
+    margin-inline: 3px;
+  }
+  .message:has(+ .message)::before {
+    left: 15px;
+  }
+  .message + .message .grow::before {
+    left: 42px;
+  }
+  .message-meta {
+    gap: 4px 7px;
+  }
+  .message.linked {
+    margin-inline: -8px;
+    padding-inline: 8px;
+  }
+  .message .prose {
+    font-size: 0.97rem;
+  }
+  .linked-thread,
+  .thread {
+    padding: 12px;
+  }
+}

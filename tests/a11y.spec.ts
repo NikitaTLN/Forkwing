@@ -1,0 +1,46 @@
+import { expect, test } from '@playwright/test'
+import { scan } from './accessibility'
+import { button, desktop, radio, title } from './desktop'
+
+test('accessibility of launch, projects, review, diff and dialogs', async () => {
+  test.setTimeout(120000)
+  const { page, close, size } = await desktop()
+  try {
+    await size(1250, 850)
+    await expect(title(page, 'Open a project')).toBeVisible()
+    await scan(page, 'Welcome')
+    await button(page, 'Connect GitHub').click()
+    await scan(page, 'Access')
+    await button(page, 'Try a sample project instead').click()
+    await expect(button(page, 'Review change')).toBeVisible()
+    await scan(page, 'Sheet')
+    await button(page, 'Appearance').click()
+    await scan(page, 'Settings')
+    await button(page, 'Done').click()
+    await button(page, 'Review change').click()
+    await expect(button(page, 'Preview review')).toBeVisible()
+    await scan(page, 'PR')
+    await radio(page, 'Approve').click()
+    await button(page, 'Preview review').click()
+    await expect(page.getByText(/files not marked/)).toBeVisible()
+    await scan(page, 'Approval')
+    await button(page, 'Keep editing').click()
+    await page.getByRole('button', { name: /View code/ }).click()
+    await expect(button(page, 'Comment on new line 4')).toBeVisible()
+    await scan(page, 'Diff')
+    await button(page, 'Appearance').click()
+    await radio(page, /Index/).click()
+    await radio(page, 'Dark').click()
+    await button(page, 'Done').click()
+    await button(page, 'Overview').click()
+    await expect(title(page, 'Lumen')).toBeVisible()
+    await scan(page, 'Index dark')
+    await size(390, 640)
+    await scan(page, 'Compact')
+    await button(page, 'New issue').click()
+    await expect(button(page, 'Preview issue')).toBeVisible()
+    await scan(page, 'New issue')
+  } finally {
+    await close()
+  }
+})

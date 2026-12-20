@@ -1,0 +1,82 @@
+.crumbs,
+.crumbs span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.crumbs {
+  margin: 20px 0;
+}
+.crumbs svg {
+  color: var(--muted);
+}
+.file-list button {
+  width: 100%;
+  gap: 12px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  justify-content: flex-start;
+  border-radius: 0;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.file-list button:last-child {
+  border-bottom: none;
+}
+.file-list .folder {
+  color: var(--accent);
+}
+.file-tools,
+.file-content .prose {
+  margin: 16px 0;
+}
+.file-content .code-block {
+  min-height: 200px;
+}
+.workflow {
+  border-bottom: 1px solid var(--border);
+}
+.workflow button {
+  border: none;
+}
+.workflow .state {
+  flex: none;
+}
+.jobs {
+  padding: 8px 12px 12px 40px;
+}
+.jobs > .row:first-child {
+  margin-bottom: 12px;
+}
+.release {
+  border-top: 1px solid var(--border);
+  margin: 28px 0;
+  padding-top: 24px;
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+.release > .row {
+  width: 100%;
+  flex-wrap: wrap;
+}
+.release > .row > .line {
+  font-size: 0.94rem;
+}
+.release .prose {
+  max-width: min(100%, 84ch);
+}
+@media (max-width: 600px) {
+  .jobs {
+    padding-left: 12px;
+  }
+  .workflow .row-meta {
+    display: grid;
+    gap: 2px;
+  }
+  .workflow .row-meta > * + *::before {
+    display: none;
+  }
+}

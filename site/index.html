@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Forkwing · A desktop client for GitHub</title>
+    <meta
+      name="description"
+      content="Keep your place across GitHub repositories. Read pull requests, reply to issues and review changes on Windows and macOS. Run the open-source sample locally."
+    />
+    <meta name="theme-color" content="#f8faf6" />
+    <link rel="icon" href="media/icon.png" />
+    <link rel="stylesheet" href="font.css" />
+    <link rel="stylesheet" href="site.css" />
+    <script defer src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header>
+      <nav class="menu" aria-label="Main">
+        <a href="#preview" class="explore">Explore<span> the app</span></a>
+        <a class="brand" href="./" rel="home"
+          ><img src="media/icon.png" alt="" width="34" height="34" />Forkwing</a
+        >
+        <a href="https://github.com/NikitaTLN/Forkwing-app"
+          >GitHub<span class="out" aria-hidden="true">↗</span></a
+        >
+      </nav>
+    </header>
+    <main id="content">
+      <section class="opening" aria-labelledby="headline">
+        <h1 class="ts-title" id="headline">
+          Keep your place<br />
+          in every <em>repository.</em>
+        </h1>
+        <div class="action">
+          <p>
+            Forkwing is a desktop GitHub client for Windows and macOS. Switch between pull requests and
+            issues without losing your draft or your cursor.
+          </p>
+          <a class="ts-button" href="#start">Run the sample <span aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+      <section id="preview" aria-label="Inside Forkwing">
+        <div class="figure-bar">
+          <div class="choices" role="group" aria-label="Select a screenshot" hidden>
+            <button type="button" aria-pressed="true" data-view="sheet">Sheet</button>
+            <button type="button" aria-pressed="false" data-view="index">Index</button>
+            <button type="button" aria-pressed="false" data-view="tabs">Tabs</button>
+            <button type="button" aria-pressed="false" data-view="thread">Discussion</button>
+          </div>
+          <span class="legend">Lumen &nbsp;/&nbsp; Sample project</span>
+        </div>
+        <figure>
+          <a id="full" href="media/sheet.png" aria-label="Open the full-size screenshot">
+            <picture>
+              <source media="(max-width: 640px)" srcset="media/narrow-sheet.png" />
+              <img
+                src="media/sheet.png"
+                id="screen"
+                alt="The Lumen project in Sheet, with Mina’s review request at the top."
+                fetchpriority="high"
+              />
+            </picture>
+          </a>
+          <figcaption>
+            <span id="caption" aria-live="polite"
+              >Sheet brings your review requests to the top of the project.</span
+            >
+            <a href="media/sheet.png" id="original">Full size <span aria-hidden="true">↗</span></a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="reading" aria-labelledby="review">
+        <h2 class="ts-title" id="review">
+          From a mention<br />
+          to a <em>reply.</em>
+        </h2>
+        <ol>
+          <li>
+            <div>
+              <h3>Find your review</h3>
+              <p>
+                Open <strong>For me</strong> to see requests, assignments and mentions across connected
+                projects. Keep a tab open for each repository.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Read the exact comment</h3>
+              <p>
+                Paste a GitHub comment link into search. Forkwing brings the discussion into focus,
+                including replies on a line of code.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Decide what to publish</h3>
+              <p>
+                Quote a passage and draft a reply. Your text stays on this device until you preview it
+                and confirm publication to GitHub.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </section>
+      <section id="start" aria-labelledby="run">
+        <div class="start-inner">
+          <div>
+            <h2 class="ts-title" id="run">Try it <em>locally.</em></h2>
+            <p>
+              Use Git, Node.js 24.14 or newer and pnpm 10.22.0. Run the desktop app from source, then
+              select <strong>Try a sample project</strong>. Lumen works without a GitHub sign-in.
+            </p>
+            <p>
+              <a href="https://github.com/NikitaTLN/Forkwing-app/blob/main/CONTRIBUTING.md"
+                >Build instructions <span aria-hidden="true">↗</span></a
+              >
+            </p>
+          </div>
+          <div class="terminal">
+            <div class="term-head">
+              <span>Terminal</span><button type="button" id="copy" hidden>Copy commands</button>
+            </div>
+            <pre
+              tabindex="0"
+            ><code id="commands">git clone --single-branch https://github.com/NikitaTLN/Forkwing-app.git
+cd Forkwing-app
+pnpm install --frozen-lockfile
+pnpm dev</code></pre>
+            <span id="feedback" role="status"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>Forkwing &nbsp;·&nbsp; In development</span>
+      <nav aria-label="Resources">
+        <a href="https://github.com/NikitaTLN/Forkwing-app/blob/main/docs/github.md">Guide</a>
+        <a href="https://github.com/NikitaTLN/Forkwing-app/security/policy">Security</a>
+        <a href="https://github.com/NikitaTLN/Forkwing-app/blob/main/LICENSE">MIT license</a>
+        <a href="OFL.txt">Figtree</a>
+      </nav>
+    </footer>
+  </body>
+</html>

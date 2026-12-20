@@ -1,0 +1,138 @@
+import { test, expect } from '@playwright/test'
+import { desktop, button, profile, title, radio, screenshot } from './desktop'
+
+test('issue replies, metadata, saved issue drafts and account-scoped triage', async () => {
+  const dir = await profile()
+  const first = await desktop(dir)
+  const { page } = first
+  try {
+    await button(page, 'Try a sample project').click()
+    await button(page, 'Issues').click()
+    await page.getByRole('button', { name: /exported pages/ }).click()
+    await expect(page.getByText('Labels', { exact: true })).toBeVisible()
+    await expect(page.getByRole('radio', { name: 'Approve' })).toHaveCount(0)
+    await page.getByLabel('Reply to the discussion').fill('Look at **page two**.')
+    await button(page, 'Preview reply').click()
+    await expect(page.getByRole('dialog').getByText('page two')).toBeVisible()
+    await button(page, 'Keep editing').click()
+    await button(page, 'Organize').click()
+    await expect(page.getByText('Saved locally · Not published')).toHaveCount(1, { timeout: 2000 })
+    await page.locator('summary').filter({ hasText: 'Labels' }).click()
+    await page.getByLabel('keyboard', { exact: true }).check()
+    await radio(page, 'Closed').click()
+    await button(page, 'Preview changes').click()
+    await expect(page.getByText('open → closed')).toBeVisible()
+    await button(page, 'Keep editing').click()
+    await button(page, 'New issue').click()
+    await expect(button(page, 'Preview issue')).toBeDisabled()
+    await page.getByLabel('Title', { exact: true }).fill('Restore the reading position')
+    await page
+      .getByLabel('Description', { exact: true })
+      .fill('After a *restart*.\n\n1. Open a notebook.\n2. Scroll down.')
+    await page.locator('summary').filter({ hasText: 'Assignees' }).click()
+    await page.getByLabel('mina', { exact: true }).check()
+    await screenshot(page, 'new-issue')
+    await button(page, 'Preview issue').click()
+    await expect(page.getByText(/Assignees · mina/)).toBeVisible()
+    await expect(page.getByRole('dialog').getByText('restart', { exact: true })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: /Projects and account/ }).click()
+    await page.getByRole('button', { name: /^lumen\/web/ }).click()
+    await expect(title(page, 'Lumen Web')).toBeVisible()
+    await button(page, 'New issue').click()
+    await expect(page.getByLabel('Title', { exact: true })).toHaveValue('')
+  } finally {
+    await first.close()
+  }
+  const next = await desktop(dir)
+  try {
+    const page = next.page
+    await button(page, 'Try a sample project').click()
+    await expect(title(page, 'Lumen Web')).toBeVisible()
+    await page
+      .getByRole('navigation', { name: 'Repository tabs' })
+      .getByRole('button', { name: 'lumen/desktop', exact: true })
+      .click()
+    await expect(title(page, 'Lumen')).toBeVisible()
+    await button(page, 'New issue').click()
+    await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Restore the reading position')
+    await page.locator('summary').filter({ hasText: 'Assignees' }).click()
+    await expect(page.getByLabel('mina', { exact: true })).toBeChecked()
+    await button(page, 'For me').click()
+    await page.getByLabel('Reason', { exact: true }).selectOption('Mentioned')
+    await page.getByLabel('Repository', { exact: true }).selectOption('lumen/desktop')
+    await page.getByRole('button', { name: /exported pages/ }).click()
+    await expect(page.getByLabel('Reply to the discussion')).toHaveValue('Look at **page two**.')
+    await expect(radio(page, 'Closed')).toBeChecked()
+    await button(page, 'Back').click()
+    await expect(page.getByLabel('Reason', { exact: true })).toHaveValue('Mentioned')
+    await expect(page.getByLabel('Repository', { exact: true })).toHaveValue('lumen/desktop')
+  } finally {
+    await next.close()
+  }
+})
+test('returns focus from toolbar actions and keeps Escape inside editors while typing', async () => {
+  const { page, close } = await desktop()
+  try {
+    await button(page, 'Try a sample project').click()
+    await expect(title(page, 'Lumen')).toBeVisible()
+    for (const name of ['New issue', 'For me', 'Local drafts']) {
+      const control = button(page, name)
+      await control.focus()
+      await page.keyboard.press('Enter')
+      await expect(title(page, name)).toBeVisible()
+      if (name === 'New issue') {
+        const field = page.getByLabel('Title', { exact: true })
+        await field.fill('Keep this')
+        await field.dispatchEvent('keydown', { key: 'Escape', isComposing: true })
+        await expect(field).toBeFocused()
+        await field.press('Escape')
+        await expect(field).not.toBeFocused()
+        await expect(field).toHaveValue('Keep this')
+      }
+      await page.keyboard.press('Escape')
+      await expect(control).toBeFocused()
+      await expect(title(page, 'Lumen')).toBeVisible()
+    }
+    const search = page.getByRole('searchbox', { name: 'Search issues and PRs' })
+    await search.fill('lumen')
+    await search.press('Escape')
+    await expect(search).toHaveValue('')
+    await expect(search).toBeFocused()
+  } finally {
+    await close()
+  }
+})
+test('keyboard search, deep links, and cross-project navigation', async () => {
+  const { page, close } = await desktop()
+  try {
+    await button(page, 'Try a sample project').click()
+    await expect(title(page, 'Lumen')).toBeVisible()
+    await page.keyboard.press('/')
+    const search = page.getByRole('searchbox', { name: 'Search issues and PRs' })
+    await expect(search).toBeFocused()
+    await search.fill('#479')
+    await search.press('Enter')
+    await page.getByRole('button', { name: /Make the sidebar/ }).click()
+    await page.keyboard.press('Escape')
+    await expect(search).toHaveValue('#479')
+    await search.fill('https://github.com/lumen/web/issues/471')
+    await search.press('Enter')
+    await expect(title(page, 'Long headings overlap the share menu')).toBeVisible()
+    await button(page, 'Back').click()
+    await expect(search).toHaveValue('#479')
+    await expect(page.getByRole('button', { name: /Make the sidebar/ })).toBeVisible()
+    await search.fill('https://github.com/lumen/web/issues/471')
+    await search.press('Enter')
+    await expect(title(page, 'Long headings overlap the share menu')).toBeVisible()
+    await button(page, 'For me').click()
+    await page.getByLabel('Reason', { exact: true }).selectOption('Review requested')
+    await page.getByRole('button', { name: /Keep my tabs/ }).click()
+    await expect(title(page, 'Keep my tabs after a restart')).toBeVisible()
+    await button(page, 'Back').click()
+    await expect(page.getByLabel('Reason', { exact: true })).toHaveValue('Review requested')
+    await expect(page.getByRole('button', { name: /Keep my tabs/ })).toBeFocused()
+  } finally {
+    await close()
+  }
+})

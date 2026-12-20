@@ -1,0 +1,233 @@
+/* Repository tabs occupy one strip. The only scrolling surface below it is the active reader. */
+.repo-tabs {
+  grid-area: tabs;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 4px;
+  -webkit-app-region: drag;
+}
+.sheet .repo-tabs {
+  color: var(--nav-dim);
+  --focus: var(--mint);
+  --tab-hover: #ffffff10;
+  padding: 0 12px 4px 0;
+}
+.index .repo-tabs {
+  color: var(--body);
+  --tab-hover: var(--wash);
+  padding-left: 8px;
+}
+.tab-scroll {
+  display: flex;
+  flex: 0 1 max-content;
+  align-items: center;
+  gap: 4px;
+  overflow: auto hidden;
+  overscroll-behavior: contain;
+  min-width: 0;
+  scrollbar-width: none;
+  scroll-padding-inline: 8px;
+  -webkit-app-region: no-drag;
+}
+.repo-tab {
+  display: flex;
+  align-items: center;
+  flex: 0 1 max-content;
+  min-width: 133px;
+  max-width: 220px;
+  border-radius: 9px;
+  transition: background-color 0.12s;
+}
+.repo-tab:hover {
+  background: var(--tab-hover);
+}
+.sheet .repo-tab.current {
+  background: var(--nav-selected);
+  color: var(--mint);
+}
+.index .repo-tab.current {
+  background: var(--highlight);
+  color: var(--accent);
+}
+.repo-tab .tab-target {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 12px;
+  gap: 8px;
+  height: 36px;
+  font-size: 0.91rem;
+  font-weight: 500;
+  justify-content: flex-start;
+}
+.repo-tab .tab-target:not(:last-child) {
+  padding-right: 4px;
+}
+.repo-tab .tab-target:hover:not(:disabled) {
+  background: transparent;
+}
+.repo-tab.current .tab-target {
+  font-weight: 600;
+}
+.tab-name {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.repo-tabs button:focus-visible {
+  outline-offset: -2px;
+}
+.repo-tabs .tab-close,
+.repo-tabs .add-tab {
+  color: inherit;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  border-radius: 8px;
+}
+.repo-tabs .tab-close {
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
+  margin-right: 4px;
+}
+.repo-tabs .tab-close svg {
+  width: 14px;
+  height: 14px;
+}
+.repo-tabs .tab-close:hover:not(:disabled),
+.repo-tabs .add-tab:hover:not(:disabled) {
+  background: var(--tab-hover);
+}
+.repo-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 24%;
+  font-size: 0.8rem;
+  font-weight: 650;
+  background: #d4ede6;
+  color: #155645;
+  line-height: 1;
+}
+.repo-mark[data-tint='1'] {
+  background: #d9e3f6;
+  color: #384a81;
+}
+.repo-mark[data-tint='2'] {
+  background: #f9e3c9;
+  color: #754213;
+}
+.repo-mark[data-tint='3'] {
+  background: #f2dce2;
+  color: #854253;
+}
+.repo-mark[data-tint='4'] {
+  background: #dbe9f0;
+  color: #204e69;
+}
+.repo-mark:has(img) {
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.repo-mark img,
+.repo-mark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+.project-list .repo-mark {
+  width: 32px;
+  font-size: 1rem;
+}
+.project-logo {
+  position: relative;
+  border-radius: 14px;
+  padding: 0;
+  margin-top: 2px;
+}
+.project-logo .repo-mark {
+  width: 56px;
+  font-size: 1.75rem;
+}
+.project-logo .edit-logo {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  background: var(--action);
+  color: var(--action-ink);
+  height: 24px;
+  width: 24px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  transition: opacity 0.12s;
+  opacity: 0;
+}
+.project-logo .edit-logo svg {
+  width: 13px;
+  height: 13px;
+}
+.project-logo:hover .edit-logo,
+.project-logo:focus-visible .edit-logo,
+.project-logo:not(:has(img)) .edit-logo {
+  opacity: 1;
+}
+.logo-preview {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-block: 16px 24px;
+}
+.logo-preview .repo-mark {
+  width: 80px;
+  font-size: 2rem;
+}
+.logo-preview p {
+  margin-top: 4px;
+}
+@media (max-width: 980px) {
+  .index .repo-tabs {
+    padding-left: 0;
+  }
+  .index .repo-tab .tab-target {
+    padding-left: 8px;
+    gap: 6px;
+  }
+}
+@media (max-width: 700px) {
+  .repo-tab {
+    min-width: 104px;
+  }
+  .repo-tab .repo-mark {
+    width: 16px;
+  }
+  .workspace .repo-tabs {
+    padding: 0 0 0 8px;
+    gap: 0;
+  }
+  .workspace .repo-tab .tab-target {
+    padding-left: 5px;
+    padding-right: 2px;
+    gap: 4px;
+  }
+  .workspace .repo-tab .tab-target:last-child {
+    padding-right: 8px;
+  }
+  .repo-tabs .tab-close {
+    width: 24px;
+    margin-right: 2px;
+  }
+  .project-logo .repo-mark {
+    width: 44px;
+    font-size: 1.45rem;
+  }
+  .project-logo .edit-logo {
+    opacity: 1;
+  }
+}
