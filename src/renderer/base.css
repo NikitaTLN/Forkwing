@@ -411,6 +411,12 @@ kbd {
   letter-spacing: -0.025em;
   font-weight: 600;
 }
+.brand small {
+  font-size: 0.68em;
+  letter-spacing: 0;
+  color: inherit;
+  font-weight: 400;
+}
 .wing {
   width: 27px;
   height: 27px;

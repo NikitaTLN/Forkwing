@@ -1,4 +1,9 @@
 // Bundled only by connected.spec.ts in a separate directory. Never linked by the app.
+import { app } from 'electron'
+import { mkdir, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import type { Clients } from '../src/main/assistant/tasks'
+import { Problem } from '../src/shared/model'
 import { Service as ProductionService, type Platform } from '../src/main/service'
 import type { Store } from '../src/main/store'
 import { DeviceFlow } from '../src/main/device'
@@ -6,10 +11,69 @@ import { failure } from '../src/main/transport'
 import { FakeGitHub, me, issue, now, comment, review, project, head, file } from './harness'
 
 const fixture = new FakeGitHub()
+Object.assign(fixture.issue, { id: 640, repository_url: 'https://api.github.com/repos/fixture/lab' })
+const agent = {
+  starts: 0,
+  runs: 0,
+  approved: true,
+  hold: false,
+  aborted: 0,
+  prompt: '',
+  confirmations: 0,
+}
+const clients: Clients = {
+  async find(provider) {
+    agent.starts++
+    return {
+      provider,
+      version: provider === 'codex' ? '0.179.0' : '2.1.353',
+      path: 'test-only',
+      identity: 'test',
+    }
+  },
+  async verify(provider, file) {
+    return {
+      provider,
+      version: provider === 'codex' ? '0.179.0' : '2.1.353',
+      path: file,
+      identity: 'test',
+    }
+  },
+  async choose(root) {
+    if (root) return path.join(root, 'layout.ts')
+    const checkout = path.join(app.getPath('userData'), 'lab')
+    await mkdir(path.join(checkout, '.git'), { recursive: true })
+    await writeFile(
+      path.join(checkout, '.git', 'config'),
+      '[remote "origin"]\n  url = https://github.com/fixture/lab.git\n',
+    )
+    await writeFile(path.join(checkout, 'layout.ts'), 'export const margin = 20')
+    return checkout
+  },
+  async approve() {
+    agent.confirmations++
+    return agent.approved
+  },
+  async execute(_tool, prompt, signal) {
+    agent.runs++
+    agent.prompt = prompt
+    if (agent.hold)
+      await new Promise<void>((_, reject) => {
+        const onAbort = () => {
+          agent.aborted++
+          reject(new Problem('cancelled', 'Test cancelled'))
+        }
+        if (signal.aborted) onAbort()
+        else signal.addEventListener('abort', onAbort, { once: true })
+      })
+    return 'Can you share the window width and zoom level?\n\n<script>throw "unsafe"</script>\n![Image](https://example.org/no-fetch)'
+  },
+}
 const root = '/repos/' + project.full_name
 const fixtureText =
   '![Untrusted](https://example.org/never-fetch.png)\n\n<script>throw "unsafe"</script>\n\n[bad](javascript:alert(1))'
 const environment = {
+  agent,
   opened: [] as string[],
   denied: false,
   offline: false,
@@ -242,6 +306,7 @@ export class Service extends ProductionService {
       store,
       {
         ...platform,
+        clients,
         cli: 'fixture',
         bindCliWrite: async () => fixture.send,
         clientId: '',

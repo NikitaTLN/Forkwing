@@ -1,8 +1,8 @@
 {
-  "name": "forkwing",
-  "productName": "Forkwing",
+  "name": "forkwing-preview",
+  "productName": "Forkwing Preview",
   "description": "A desktop GitHub client for issues, releases and visual pull request review.",
-  "version": "0.1.1",
+  "version": "0.2.1",
   "author": "NikitaTLN",
   "private": true,
   "license": "MIT",

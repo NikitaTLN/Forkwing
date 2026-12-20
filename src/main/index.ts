@@ -16,6 +16,7 @@ import { Service, type Platform } from './service'
 import { Store } from './store'
 import { decisions, Problem } from '../shared/model'
 import { findCli, cliPublication } from './transport'
+import { localClients } from './assistant/native'
 
 declare const __FORKWING_CLIENT_ID__: string
 const origin = 'forkwing://app/'
@@ -41,7 +42,7 @@ const mime: Record<string, string> = {
 protocol.registerSchemesAsPrivileged([
   { scheme: 'forkwing', privileges: { standard: true, secure: true, supportFetchAPI: true } },
 ])
-app.setName('Forkwing')
+app.setName('Forkwing Preview')
 if (!app.isPackaged && process.env.FORKWING_TEST_PROFILE)
   app.setPath('userData', process.env.FORKWING_TEST_PROFILE)
 let win: BrowserWindow | null = null
@@ -224,6 +225,7 @@ function windowForApp() {
     }
   })
   window.on('closed', () => {
+    service.stopTasks()
     win = null
   })
   void window.loadURL(origin)
@@ -272,6 +274,7 @@ async function launch() {
     },
   })
   service = new Service(store, {
+    clients: localClients(() => win),
     open,
     exportDrafts,
     bindCliWrite,

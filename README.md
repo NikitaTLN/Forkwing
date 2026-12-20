@@ -1,6 +1,8 @@
-# Forkwing
+# Forkwing Preview
 
-A desktop GitHub client for reading issues, reviewing pull requests and keeping several repositories open. Forkwing runs on Windows and macOS. You can try it without signing in.
+This branch adds an optional question about one GitHub issue using your own official Codex or Claude Code installation. The app keeps its settings, connections and drafts separate from [Forkwing Desktop](https://github.com/NikitaTLN/Forkwing-app).
+
+**Read the [local client guide](docs/clients.md) before sending a question.** A local executable can transmit approved material to its provider. Review the selected data, sharing policy, account terms and possible charges. Use the sample to try the GitHub client without a provider.
 
 [Explore the layouts](https://nikitatln.github.io/Forkwing-app/) · [GitHub guide](docs/github.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -11,7 +13,7 @@ A desktop GitHub client for reading issues, reviewing pull requests and keeping 
 This repository contains a development build. Use Git, [Node.js](https://nodejs.org/) 24.14 or newer and [pnpm](https://pnpm.io/installation) 10.22.0.
 
 ```sh
-git clone --single-branch https://github.com/NikitaTLN/Forkwing-app.git
+git clone --single-branch --branch preview/local-clients https://github.com/NikitaTLN/Forkwing-app.git
 cd Forkwing-app
 pnpm install --frozen-lockfile
 pnpm dev
@@ -36,7 +38,7 @@ Choose **Try a sample project**. Open the request about keeping tabs after a res
 ## Which branch?
 
 - **main** contains Forkwing Desktop 0.1.1. It needs no agent or API key.
-- [**preview/local-clients**](https://github.com/NikitaTLN/Forkwing-app/tree/preview/local-clients) contains Forkwing Preview 0.2.1. It uses a separate local profile. Its optional issue assistant uses official, user-installed clients. Read the [data-sharing and installation guide](https://github.com/NikitaTLN/Forkwing-app/blob/preview/local-clients/docs/clients.md) before sending any material to a provider.
+- [**preview/local-clients**](https://github.com/NikitaTLN/Forkwing-app/tree/preview/local-clients) contains Forkwing Preview 0.2.1. It uses a separate local profile. See the [integration decision](docs/adr/0003-local-clients.md) for its constraints.
 
 ## Development
 

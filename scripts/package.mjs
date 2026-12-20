@@ -78,7 +78,7 @@ const [appDir] = await packager({
   arch,
   overwrite: true,
   electronVersion: meta.devDependencies.electron,
-  appBundleId: 'com.nikitatln.forkwing',
+  appBundleId: 'com.nikitatln.forkwing.preview',
   appVersion: version,
   buildVersion: version,
   asar: true,
@@ -159,7 +159,7 @@ async function archive(dir, base) {
 }
 const filename = path.join(
   distribution,
-  productName + '-' + version + '-' + platform + '-' + arch + '.zip',
+  productName.replaceAll(' ', '-') + '-' + version + '-' + platform + '-' + arch + '.zip',
 )
 const finished = pipeline(zip.outputStream, createWriteStream(filename))
 if (mac) zip.addFile(path.join(appDir, 'THIRD-PARTY-NOTICES.txt'), 'THIRD-PARTY-NOTICES.txt')

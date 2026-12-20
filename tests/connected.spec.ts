@@ -4,6 +4,7 @@ import { cp, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { button, desktop, profile, title, radio, screenshot } from './desktop'
 import { thread } from './harness'
+import { scan } from './accessibility'
 
 let entry: string
 test.beforeAll(async () => {
@@ -36,6 +37,15 @@ test.beforeAll(async () => {
 })
 type Runtime = {
   forkwingTest: {
+    agent: {
+      starts: number
+      runs: number
+      approved: boolean
+      hold: boolean
+      aborted: number
+      prompt: string
+      confirmations: number
+    }
     opened: string[]
     denied: boolean
     offline: boolean
@@ -810,5 +820,190 @@ test('detects an external account switch and reopens encrypted work only under i
     expect(await command(next.app, 'writes')).toBe(0)
   } finally {
     await next.close()
+  }
+})
+
+const agentStatus = (app: ElectronApplication, update: { approved?: boolean; hold?: boolean } = {}) =>
+  app.evaluate((_, a) => {
+    const fixture = (globalThis as unknown as Runtime).forkwingTest
+    Object.assign(fixture.agent, a)
+    return fixture.agent
+  }, update)
+const ask = (page: Page) => page.getByLabel('What do you want to ask?')
+const taskText = (page: Page) => page.getByRole('region', { name: 'Exact task text' })
+test('previews the exact Codex task and adds a plain answer to an existing private draft', async () => {
+  test.setTimeout(80000)
+  const dir = await profile()
+  const { app, page, size, close } = await desktop(dir, entry)
+  const network: string[] = []
+  page.on('request', (req) => {
+    if (/^https?:/.test(req.url())) network.push(req.url())
+  })
+  let combined = ''
+  try {
+    await size(1250, 850)
+    await connect(page)
+    await report(page).click()
+    await reply(page).fill('My private note')
+    await expect(page.getByText('Saved locally · Not published')).toBeVisible()
+    await screenshot(page, 'agent-issue')
+    await button(page, 'Ask a local agent').click()
+    await expect(title(page, 'Ask a local agent')).toBeVisible()
+    await expect(radio(page, 'Codex')).toBeFocused()
+    await screenshot(page, 'agent-client')
+    await scan(page, 'Client choice')
+    expect(await agentStatus(app)).toMatchObject({ starts: 0, runs: 0 })
+    await button(page, 'Check Codex').click()
+    await expect(ask(page)).toBeFocused()
+    await expect(button(page, 'Preview task')).toBeDisabled()
+    await ask(page).fill('Draft one clarifying question.')
+    await expect(page.getByLabel('Include the issue description')).not.toBeChecked()
+    await button(page, 'Preview task').click()
+    await expect(taskText(page)).toBeFocused()
+    await expect(taskText(page)).not.toContainText('Description.')
+    await expect(taskText(page)).not.toContainText('My private note')
+    await button(page, 'Edit task').click()
+    await expect(ask(page)).toBeFocused()
+    await page.getByLabel('Include the issue description').check()
+    await button(page, 'Choose a checkout to attach one file').click()
+    await button(page, 'Choose one source file · up to 32 KB').click()
+    await expect(dialog(page)).toContainText('layout.ts')
+    await screenshot(page, 'agent-task')
+    await scan(page, 'Client context')
+    await button(page, 'Preview task').click()
+    await expect(taskText(page)).toBeFocused()
+    for (const text of [
+      'fixture/lab',
+      'Example issue',
+      'Description.',
+      'layout.ts',
+      'export const margin = 20',
+    ])
+      await expect(taskText(page)).toContainText(text)
+    for (const text of [dir, 'My private note', 'fixture-only'])
+      await expect(taskText(page)).not.toContainText(text)
+    expect(await agentStatus(app)).toMatchObject({ starts: 1, runs: 0, confirmations: 0 })
+    const prompt = await taskText(page).textContent()
+    await screenshot(page, 'agent-preview')
+    await scan(page, 'Client preview')
+    await button(page, 'Send to Codex').click()
+    const result = page.getByRole('region', { name: 'Agent answer' })
+    await expect(result).toBeFocused()
+    await expect(result).toContainText('<script>')
+    await expect(result.locator('a,script,img')).toHaveCount(0)
+    expect(await agentStatus(app)).toMatchObject({ starts: 1, runs: 1, confirmations: 1, prompt })
+    await screenshot(page, 'agent-answer')
+    await scan(page, 'Client answer')
+    combined = 'My private note\n\n' + (await result.textContent())
+    await button(page, 'Append to local draft').click()
+    await expect(reply(page)).toBeFocused()
+    await expect(reply(page)).toHaveValue(combined)
+    await expect(page.getByText('Saved locally · Not published')).toBeVisible()
+    expect(await command(app, 'writes')).toBe(0)
+    expect(network).toEqual([])
+  } finally {
+    await close()
+  }
+  const next = await desktop(dir, entry)
+  try {
+    await expect(title(next.page, 'lab')).toBeVisible()
+    await report(next.page).click()
+    await expect(reply(next.page)).toHaveValue(combined)
+    expect(await agentStatus(next.app)).toMatchObject({ starts: 0, runs: 0 })
+    expect(await command(next.app, 'writes')).toBe(0)
+  } finally {
+    await next.close()
+  }
+})
+test('releases the task dialog immediately on stop while a GitHub access check is pending', async () => {
+  const { app, page, close } = await desktop(undefined, entry)
+  try {
+    await connect(page, true)
+    await report(page).click()
+    await button(page, 'Ask a local agent').click()
+    await button(page, 'Check Codex').click()
+    await ask(page).fill('Explain the report.')
+    await button(page, 'Preview task').click()
+    await expect(taskText(page)).toBeFocused()
+    await app.evaluate(() => {
+      ;(globalThis as unknown as Runtime).forkwingTest.hold = true
+    })
+    await button(page, 'Send to Codex').click()
+    await expect
+      .poll(() => app.evaluate(() => !!(globalThis as unknown as Runtime).forkwingTest.resume))
+      .toBe(true)
+    await button(page, 'Stop task').click()
+    await expect(dialog(page).getByRole('alert')).toContainText('Stopped.', { timeout: 2000 })
+    await button(page, 'Check Codex').click()
+    await expect(ask(page)).toBeFocused()
+    await app.evaluate(() => {
+      const fixture = (globalThis as unknown as Runtime).forkwingTest
+      fixture.hold = false
+      fixture.resume?.()
+    })
+    await button(page, 'Preview task').click()
+    await expect(taskText(page)).toContainText('Explain the report.')
+    expect(await agentStatus(app)).toMatchObject({ starts: 2, runs: 0, confirmations: 1 })
+    await page.keyboard.press('Escape')
+    await expect(button(page, 'Ask a local agent')).toBeFocused()
+  } finally {
+    await close()
+  }
+})
+test('keeps Claude Code opt-in, checks credentials, honors cancellation and stops a running task in compact Index', async () => {
+  test.setTimeout(70000)
+  const { app, page, size, close } = await desktop(undefined, entry)
+  try {
+    await connect(page, true)
+    await button(page, 'Appearance').click()
+    await radio(page, /Index/).click()
+    await radio(page, 'Dark').click()
+    await button(page, 'Done').click()
+    await report(page).click()
+    await size(390, 760)
+    await reply(page).fill('Keep this reply')
+    await button(page, 'Ask a local agent').click()
+    await radio(page, 'Claude Code').click()
+    await expect(button(page, 'Check Claude Code')).toBeDisabled()
+    await expect(button(page, 'Choose executable…')).toBeDisabled()
+    await screenshot(page, 'agent-claude')
+    await scan(page, 'Claude Code terms')
+    await page.getByLabel(/My use is covered/).check()
+    await button(page, 'Choose executable…').click()
+    await expect(ask(page)).toBeFocused()
+    await ask(page).fill('authorization: bearer test-value')
+    await button(page, 'Preview task').click()
+    await expect(dialog(page).getByRole('alert')).toContainText('looks like it contains credentials')
+    await expect(dialog(page).getByRole('alert')).toBeFocused()
+    expect(await agentStatus(app)).toMatchObject({ runs: 0, confirmations: 0 })
+    await ask(page).fill('How would you reproduce this?')
+    await button(page, 'Preview task').click()
+    await expect(taskText(page)).toBeFocused()
+    await screenshot(page, 'agent-compact-preview')
+    expect(await dialog(page).evaluate((d) => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(1)
+    await agentStatus(app, { approved: false })
+    await button(page, 'Send to Claude Code').click()
+    await expect(dialog(page).getByRole('alert')).toContainText('Nothing was sent')
+    expect(await agentStatus(app)).toMatchObject({ runs: 0, confirmations: 1 })
+    await expect(ask(page)).toHaveValue('How would you reproduce this?')
+    await agentStatus(app, { approved: true, hold: true })
+    await button(page, 'Preview task').click()
+    await button(page, 'Send to Claude Code').click()
+    await expect.poll(async () => (await agentStatus(app)).runs).toBe(1)
+    await page.keyboard.press('Escape')
+    await expect(button(page, 'Stop task')).toBeFocused()
+    await screenshot(page, 'agent-running')
+    await scan(page, 'Task in progress')
+    await button(page, 'Stop task').click()
+    await expect(dialog(page).getByRole('alert')).toContainText('Stopped.')
+    expect(await agentStatus(app)).toMatchObject({ runs: 1, confirmations: 2, aborted: 1 })
+    await expect(button(page, 'Check Claude Code')).toBeVisible()
+    await expect(button(page, 'Check Claude Code')).toBeDisabled()
+    await page.keyboard.press('Escape')
+    await expect(button(page, 'Ask a local agent')).toBeFocused()
+    await expect(reply(page)).toHaveValue('Keep this reply')
+    expect(await command(app, 'writes')).toBe(0)
+  } finally {
+    await close()
   }
 })

@@ -27,8 +27,10 @@ import { AccountReader } from './github/account'
 import { GithubReader } from './github/reader'
 import { fetchAvatar } from './github/avatar'
 import { Publisher, type Confirmation } from './github/write'
+import { Tasks, type Clients } from './assistant/tasks'
 
 export type Platform = {
+  clients?: Clients
   cli?: string
   bindCliWrite?: (login: string, project: Project, action: Action) => Promise<Request>
   clientId?: string
@@ -75,6 +77,7 @@ function availableTabs(
 }
 
 export class Service {
+  private readonly tasks: Tasks
   private current?: Context
   private generation = 0
   private writing = false
@@ -95,7 +98,20 @@ export class Service {
     private device = new DeviceFlow(),
     private transport?: (identity: Identity | undefined) => Request,
   ) {
+    this.tasks = new Tasks(
+      system.clients,
+      (i) => {
+        this.idle()
+        return this.context(i)
+      },
+      (i) => this.verify(i),
+    )
     this.handlers = {
+      agentStart: (i) => this.tasks.start(i),
+      agentContext: (i) => this.tasks.choose(i),
+      agentPreview: (i) => this.tasks.prepare(i),
+      agentRun: (i) => this.tasks.run(i),
+      agentStop: (i) => this.tasks.stop(i),
       startup: () => ({
         prefs: store.preferences(),
         cliAvailable: !!system.cli,
@@ -250,11 +266,15 @@ export class Service {
         input.session === this.current.session.key
       ) {
         this.current.blocked = error.code
+        this.tasks.stop()
         this.ticket = undefined
       }
       if (error instanceof Problem) return { ok: false, code: error.code, message: error.message }
       return { ok: false, code: 'failed', message: 'Could not finish this action. Try again.' }
     }
+  }
+  stopTasks() {
+    this.tasks.stop()
   }
   get publishing() {
     return this.writing
@@ -264,6 +284,7 @@ export class Service {
   }
   private async exclusive<T>(fn: () => Promise<T>) {
     this.idle()
+    this.tasks.stop()
     this.generation++
     this.writing = true
     try {
@@ -293,6 +314,7 @@ export class Service {
   }
   private begin() {
     this.idle()
+    this.tasks.stop()
     this.device.cancel()
     this.ticket = undefined
     this.current = undefined
@@ -537,6 +559,7 @@ export class Service {
         recent,
       }
       return () => {
+        this.tasks.stop()
         this.current = { ...ctx, session }
         this.ticket = undefined
       }
@@ -596,6 +619,7 @@ export class Service {
   private async leave(input: Input<'leave'>) {
     this.idle()
     const ctx = this.context(input, true, true)
+    this.tasks.stop()
     if (ctx.blocked && input.mode !== 'keep') throw stale()
     if (input.mode === 'export') {
       const data = await this.store.entries(ctx.account)

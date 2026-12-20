@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { repoPattern, avatarPattern } from './model'
+import type { TaskContext, TaskPreview } from './assistant'
 import type {
   Action,
   CheckSummary,
@@ -87,6 +88,7 @@ const action = z.discriminatedUnion('kind', [
 const access = z.strictObject({ session: key })
 const project = access.extend({ repo: number })
 const item = project.extend({ number, kind })
+const task = project.extend({ number, task: z.uuid() })
 const work = project.extend({ number: z.int().nonnegative(), kind: z.enum(['issue', 'pull', 'new']) })
 export const commands = {
   startup: z.strictObject({}),
@@ -156,6 +158,18 @@ export const commands = {
   publish: project.extend({ ticket: key }),
   reconcile: work,
   clearUncertainty: work.extend({ time: key }),
+  agentStart: task.extend({
+    provider: z.enum(['claude', 'codex']),
+    custom: z.boolean(),
+    terms: z.boolean(),
+  }),
+  agentContext: task.extend({ pick: z.enum(['checkout', 'source', 'remove', 'reset']) }),
+  agentPreview: task.extend({
+    instructions: z.string().trim().min(1).max(4000),
+    description: z.boolean(),
+  }),
+  agentRun: task.extend({ ticket: z.uuid() }),
+  agentStop: task,
 }
 export type Op = keyof typeof commands
 export type Input<K extends Op> = z.infer<(typeof commands)[K]>
@@ -210,6 +224,11 @@ export type Outputs = {
   publish: Receipt
   reconcile: Receipt
   clearUncertainty: Work
+  agentStart: TaskContext
+  agentContext: TaskContext
+  agentPreview: TaskPreview
+  agentRun: string
+  agentStop: void
 }
 export type Response<T> = { ok: true; value: T } | { ok: false; code: ProblemCode; message: string }
 export type Api = { [K in Op]: (input: Input<K>) => Promise<Response<Outputs[K]>> }

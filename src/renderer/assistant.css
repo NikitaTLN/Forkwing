@@ -1,0 +1,75 @@
+.task-panel,
+.task-panel > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.task-destination {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.task-destination h3 {
+  margin-top: 4px;
+  line-height: 1.28;
+  font-size: 1.24rem;
+}
+.task-panel .row {
+  flex-wrap: wrap;
+}
+.task-panel .line {
+  gap: 7px;
+  min-width: 0;
+}
+.task-panel .link {
+  align-self: flex-start;
+  text-align: left;
+  white-space: normal;
+}
+.task-panel .segment {
+  flex-wrap: wrap;
+}
+.task-context > .link,
+.task-check {
+  margin-top: 5px;
+}
+.task-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 400;
+}
+.task-check input {
+  margin: 3px 0 0;
+}
+.task-prompt,
+.task-answer {
+  max-height: min(42vh, 440px);
+  min-height: 76px;
+  padding: 16px;
+  background: var(--wash);
+  overflow: auto;
+  border-radius: 8px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.task-answer {
+  margin: 0;
+  background: var(--feature);
+  font-family: inherit;
+  font-size: 1rem;
+}
+@media (max-width: 520px) {
+  .task-panel .segment {
+    width: 100%;
+  }
+  .task-panel .segment button {
+    flex: 1;
+  }
+  .task-panel + footer {
+    gap: 16px;
+  }
+  .task-panel + footer button {
+    white-space: normal;
+  }
+}

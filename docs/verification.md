@@ -21,3 +21,7 @@ These checks depend on live data, GitHub's anonymous rate limits and public netw
 ## Limits
 
 Fixture-based publication tests do not confirm a write to a real GitHub repository. A successful cross-platform package build does not verify launch, Keychain access, signing, notarization or updates on a Mac. Validate a release separately on the target operating system.
+
+## Optional local clients
+
+The preview tests use fixtures for [validation](../tests/agent-local.test.ts), [process behavior](../tests/agent-process.test.ts) and [task authorization](../tests/agent-tasks.test.ts). Set `FORKWING_VERIFY_CLIENTS` to `codex`, `claude` or `both` only to opt in to [installed executable checks](../tests/agent-installed.test.ts). These inspect publisher, version and supported switches. They do not verify account access, billing, eligibility or a live provider response. Read [the local client guide](clients.md) first.

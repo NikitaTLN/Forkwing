@@ -20,6 +20,7 @@ import { lineBody } from '../shared/diff'
 import { Evidence, Prose, CheckInfo } from './evidence'
 import { Recovery, Submit, WorkBoundary, lineLabel } from './publication'
 import { CodeReview } from './review'
+import { AgentButton } from './assistant'
 import { Conversation } from './discussion'
 import './item.css'
 
@@ -196,7 +197,10 @@ function Reply({ editor, item }: { editor: Editor; item: Item }) {
   const text = pull ? draft.reply : draft.body
   return (
     <div className="editor stack">
-      <label htmlFor="reply-body">Reply to the discussion</label>
+      <div className="row">
+        <label htmlFor="reply-body">Reply to the discussion</label>
+        <AgentButton item={item} editor={editor} />
+      </div>
       <textarea
         id="reply-body"
         data-return="resume-reply"

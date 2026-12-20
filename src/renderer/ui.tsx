@@ -50,7 +50,9 @@ export function Brand() {
   return (
     <span className="brand">
       <Wing />
-      Forkwing
+      <span>
+        Forkwing <small>Preview</small>
+      </span>
     </span>
   )
 }
