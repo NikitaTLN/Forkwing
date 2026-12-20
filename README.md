@@ -2,7 +2,7 @@
 
 A desktop GitHub client for reading issues, reviewing pull requests and keeping several repositories open. Forkwing runs on Windows and macOS. You can try it without signing in.
 
-[Explore the layouts](https://nikitatln.github.io/Forkwing-app/) · [GitHub guide](docs/github.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Explore the layouts](https://nikitatln.github.io/Forkwing/) · [GitHub guide](docs/github.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ![A review request and the author's example in the fictional Lumen project](site/media/sheet.png)
 
@@ -11,8 +11,8 @@ A desktop GitHub client for reading issues, reviewing pull requests and keeping 
 This repository contains a development build. Use Git, [Node.js](https://nodejs.org/) 24.14 or newer and [pnpm](https://pnpm.io/installation) 10.22.0.
 
 ```sh
-git clone --single-branch https://github.com/NikitaTLN/Forkwing-app.git
-cd Forkwing-app
+git clone --single-branch https://github.com/NikitaTLN/Forkwing.git
+cd Forkwing
 pnpm install --frozen-lockfile
 pnpm dev
 ```
@@ -36,7 +36,7 @@ Choose **Try a sample project**. Open the request about keeping tabs after a res
 ## Which branch?
 
 - **main** contains Forkwing Desktop 0.1.1. It needs no agent or API key.
-- [**preview/local-clients**](https://github.com/NikitaTLN/Forkwing-app/tree/preview/local-clients) contains Forkwing Preview 0.2.1. It uses a separate local profile. Its optional issue assistant uses official, user-installed clients. Read the [data-sharing and installation guide](https://github.com/NikitaTLN/Forkwing-app/blob/preview/local-clients/docs/clients.md) before sending any material to a provider.
+- [**preview/local-clients**](https://github.com/NikitaTLN/Forkwing/tree/preview/local-clients) contains Forkwing Preview 0.2.1. It uses a separate local profile. Its optional issue assistant uses official, user-installed clients. Read the [data-sharing and installation guide](https://github.com/NikitaTLN/Forkwing/blob/preview/local-clients/docs/clients.md) before sending any material to a provider.
 
 ## Development
 
